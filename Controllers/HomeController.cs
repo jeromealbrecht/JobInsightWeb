@@ -8,7 +8,12 @@ namespace JobInsightWeb.Controllers;
 public class HomeController : Controller
 {
     // On instancie notre service Python
-    private readonly PythonRunner _python = new PythonRunner();
+    private readonly PythonRunner _python;
+
+    public HomeController(IWebHostEnvironment env)
+    {
+        _python = new PythonRunner(env);
+    }
 
     public IActionResult Index()
     {
