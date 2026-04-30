@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Analyseur Tech";
+}
+
+<div class="container mt-5">
+    <div class="card shadow border-0">
+        <div class="card-header bg-dark text-white">
+            <h3 class="mb-0">🚀 Moteur d'analyse de CV</h3>
+        </div>
+        <div class="card-body bg-light">
+            <form asp-controller="Home" asp-action="Analyze" method="post" enctype="multipart/form-data">
+                <div class="form-group mb-3">
+                    <label for="cvText" class="form-label h5">Contenu du CV ou de l'annonce :</label>
+                    <textarea name="cvText" id="cvText" class="form-control" rows="8"
+                              placeholder="Collez le texte ici (ex: Je suis développeur C# et Python...)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="filePdf" class="form-label">Ou ajoutez votre CV en PDF :</label>
+                <input name="postedFile" type="file" id="filePdf" accept=".pdf" class="form-control" />
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Lancer l'analyse Python
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Zone d'affichage des résultats *@
+    @if (ViewBag.Skills != null)
+    {
+        <div class="mt-4 card animate__animated animate__fadeIn">
+            <div class="card-body">
+                <h4 class="card-title text-success">Compétences détectées par l'IA :</h4>
+                <hr />
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var skill in ViewBag.Skills)
+                    {
+                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2" style="font-size: 1rem;">
+                            # @skill
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
