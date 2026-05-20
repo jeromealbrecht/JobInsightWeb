@@ -1,50 +1,163 @@
 ﻿@{
-    ViewData["Title"] = "Analyseur Tech";
+    ViewData["Title"] = "JobInsight AI - Matcher";
+    var githubUser = TempData["GithubUser"]?.ToString() ?? "";
 }
 
-<div class="container mt-5">
-    <div class="card shadow border-0">
-        <div class="card-header bg-dark text-white">
-            <h3 class="mb-0">🚀 Moteur d'analyse de CV</h3>
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="display-4 fw-bold text-primary">JobInsight <span class="text-dark">AI</span></h1>
+    </div>
+
+    <div id="matchingSummary" class="card shadow-lg border-0 mb-5 overflow-hidden">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="mb-0"><i class="bi bi-person-bounding-box me-2"></i>Analyse du Profil Candidat</h5>
         </div>
-        <div class="card-body bg-light">
-            <form asp-controller="Home" asp-action="Analyze" method="post" enctype="multipart/form-data">
-                <div class="form-group mb-3">
-                    <label for="cvText" class="form-label h5">Contenu du CV ou de l'annonce :</label>
-                    <textarea name="cvText" id="cvText" class="form-control" rows="8"
-                              placeholder="Collez le texte ici (ex: Je suis développeur C# et Python...)"></textarea>
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center border-end">
+                    <h6 class="text-muted text-uppercase small">Expérience Totale</h6>
+                    <div class="d-flex justify-content-center align-items-baseline">
+                        <span id="totalExperience" class="display-4 fw-bold text-primary">@(ViewBag.TotalYears ?? "0.0")</span>
+                        <span class="h4 text-muted ms-2">ans</span>
+                    </div>
                 </div>
-
-                <div class="mb-3">
-                    <label for="filePdf" class="form-label">Ou ajoutez votre CV en PDF :</label>
-                <input name="postedFile" type="file" id="filePdf" accept=".pdf" class="form-control" />
+                
+                <div class="col-md-8 ps-md-5">
+                    <label class="form-label fw-bold text-secondary small">Validation via GitHub</label>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-github"></i></span>
+                        <input type="text" id="githubInput" name="githubUser" class="form-control"
+                               value="@githubUser" placeholder="Entrez votre pseudo GitHub">
+                        <button type="button" id="btnFetchGithub" class="btn btn-primary px-4">Vérifier le profil</button>
+                    </div>
+                    <div id="githubStatus" class="small">
+                        @if (ViewBag.TechStats != null)
+                        {
+                            <span class="text-success"><i class="bi bi-check-all"></i> Données GitHub synchronisées</span>
+                        }
+                    </div>
                 </div>
-
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        Lancer l'analyse Python
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 
-    @* Zone d'affichage des résultats *@
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger mb-4">
+            <strong>Erreur :</strong> @ViewBag.Error
+        </div>
+    }
+
+    <form asp-controller="Home" asp-action="Analyze" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="githubUser" id="githubUserHidden" value="@githubUser">
+
+        <div class="card shadow-lg border-0 mb-5 overflow-hidden">
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-通le-earmark-diff me-2"></i>Documents pour l'Analyse IA</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6 border-end pr-md-4">
+                        <label class="form-label fw-bold text-secondary small mb-3">
+                            <i class="bi bi-file-earmark-text me-2 text-primary"></i>L'Offre d'emploi
+                        </label>
+                        <textarea name="jobDescription" class="form-control border-0 bg-light" rows="8"
+                                  placeholder="Collez le texte de l'annonce ici..."></textarea>
+                    </div>
+
+                    <div class="col-md-6 ps-md-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <label class="form-label fw-bold text-secondary small mb-3">
+                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Votre CV (Format PDF)
+                            </label>
+                            <div class="p-4 border-2 border-dashed rounded-3 bg-light text-center">
+                                <i class="bi bi-cloud-arrow-up text-muted display-6"></i>
+                                <input name="postedFile" type="file" id="filePdf" accept=".pdf" class="form-control mt-3" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary btn-lg shadow-md py-3 fw-bold fs-5" id="btnAnalyze">
+                <span id="btnText">🚀 LANCER LE MATCHING COMPLET</span>
+                <span id="btnLoader" class="spinner-border spinner-border-sm d-none"></span>
+            </button>
+        </div>
+    </form>
+
     @if (ViewBag.Skills != null)
     {
-        <div class="mt-4 card animate__animated animate__fadeIn">
-            <div class="card-body">
-                <h4 class="card-title text-success">Compétences détectées par l'IA :</h4>
-                <hr />
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var skill in ViewBag.Skills)
-                    {
-                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2" style="font-size: 1rem;">
-                            # @skill
-                        </span>
-                    }
-                </div>
+        <div class="mt-5 animate__animated animate__fadeIn">
+            <h5 class="mb-4 fw-bold text-dark"><i class="bi bi-cpu me-2 text-success"></i>Compétences Identifiées & Validées</h5>
+            <div class="row">
+                @foreach (var skill in ViewBag.Skills)
+                {
+                    var stat = ((List<TechStat>)ViewBag.TechStats)?.FirstOrDefault(s => s.Name.Equals(skill, StringComparison.OrdinalIgnoreCase));
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-0 shadow-sm @(stat != null ? "bg-primary text-white" : "bg-white border")">
+                            <div class="card-body p-3">
+                                <div class="small fw-bold opacity-75 text-uppercase">@skill</div>
+                                @if (stat != null)
+                                {
+                                    <div class="h5 mb-0 fw-bold">@stat.Years ans <small class="opacity-75" style="font-size: 0.75rem;">(@stat.RepoCount repos)</small></div>
+                                }
+                                else
+                                {
+                                    <div class="small text-muted fst-italic opacity-75 mt-1">Non détecté sur GitHub</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        const githubInput = document.getElementById('githubInput');
+        const hiddenInput = document.getElementById('githubUserHidden');
+
+        // Synchronise l'input visible avec le champ caché du formulaire
+        githubInput.addEventListener('input', (e) => {
+            hiddenInput.value = e.target.value;
+        });
+
+        document.getElementById('btnFetchGithub').addEventListener('click', async function() {
+            const username = githubInput.value;
+            const statusDiv = document.getElementById('githubStatus');
+            const totalExpSpan = document.getElementById('totalExperience');
+            
+            if(!username) return;
+
+            statusDiv.innerHTML = "<span class='spinner-border spinner-border-sm text-primary'></span> Analyse...";
+
+            try {
+                const response = await fetch(`/Home/FetchGitHub?username=${username}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    totalExpSpan.innerText = data.totalYears;
+                    statusDiv.innerHTML = `<span class="text-success small fw-bold"><i class="bi bi-check-circle"></i> Données synchronisées</span>`;
+                    
+                    totalExpSpan.classList.add('animate__animated', 'animate__bounceIn');
+                    setTimeout(() => totalExpSpan.classList.remove('animate__bounceIn'), 1000);
+                } else {
+                    statusDiv.innerHTML = "<span class='text-warning small'>Aucun repo public trouvé.</span>";
+                }
+            } catch (error) {
+                statusDiv.innerHTML = "<span class='text-danger small'>Utilisateur introuvable.</span>";
+            }
+        });
+
+        // Loader de soumission finale
+        document.querySelector('form').addEventListener('submit', () => {
+            document.getElementById('btnText').innerText = "Analyse IA & Matching en cours...";
+            document.getElementById('btnLoader').classList.remove('d-none');
+        });
+    </script>
+}
